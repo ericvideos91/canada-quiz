@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fun Canada Politics Quiz</title>
+<meta name="description" content="7 quick questions. Where do you land?">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FUN CANADA POLITICS QUIZ">
+<meta property="og:description" content="7 quick questions. Where do you land?">
+<meta property="og:url" content="https://ericvideos91.github.io/canada-quiz/">
+<meta property="og:image" content="https://ericvideos91.github.io/canada-quiz/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='85' font-size='85'>🍁</text></svg>">
+<meta name="claude:search" content="A short, playful Canadian politics quiz. Answer seven questions to get one of five political results, with a picture card you can save and share.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--ice:#eef6fa;--card:#fff;--ink:#10263d;--red:#c8102e;--blue:#1d5fa7}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ice:#0f1c29;--card:#182a3b;--ink:#e8f2f8;--red:#ff5a6e;--blue:#6db0f0}}
+:root[data-theme="dark"]{color-scheme:dark;--ice:#0f1c29;--card:#182a3b;--ink:#e8f2f8;--red:#ff5a6e;--blue:#6db0f0}
+*{box-sizing:inherit}
+body{margin:0;background:var(--ice);color:var(--ink);font:500 1rem/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:36rem;margin:auto;padding:1.5rem 1rem}
+h1{font-size:clamp(2.2rem,10vw,3.5rem);line-height:1;margin:0 0 1rem;font-weight:800}
+h2{font-size:1.4rem;line-height:1.25}
+.rink{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:5.5rem;border:3px solid var(--ink);border-radius:2.5rem;background:var(--card);margin-bottom:1.5rem}
+.rink span{display:grid;place-items:end center;padding-bottom:.4rem;font-size:.7rem;text-align:center;line-height:1.1;border-left:3px solid var(--blue)}
+.rink span:first-child{border:0}.rink span:nth-child(3){border-left-color:var(--red)}.rink span:nth-child(4){border-left-color:var(--red)}
+.puck{position:absolute;top:1rem;left:50%;width:1.8rem;height:1.2rem;margin-left:-.9rem;border-radius:50%;background:var(--ink);border-bottom:5px solid var(--red);transition:left 1s cubic-bezier(.2,.8,.3,1)}
+button{font:inherit;color:inherit;cursor:pointer;display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0}
+button:hover,button:focus-visible{border-color:var(--red);outline:2px solid var(--red)}
+@media(prefers-reduced-motion:reduce){.puck{transition:none}}
+img{display:block;width:100%;border-radius:1rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Where do you land?</h1>
+<div id="game" aria-live="polite"></div>
+</main>
+<script>
+// Answers are always in this order: NDP, Green, Liberal, Conservative, People's Party
+const Q=`What's your take on The CBC?|Fund it properly|More local, independent news|Keep it and modernize it|Defund English CBC|Cut all its funding
+What's your take on Immigration?|Protect migrant workers|Welcome more, including climate refugees|Match housing and services|Bring it well down|Pause most of it
+Donald Trump is a:|Threat to workers|Disaster for the planet|Test of our diplomacy|Tough negotiator to deal with|Leader with some good ideas
+The European Union is:|A model for social programs|A climate leader to learn from|A key partner to grow closer to|A good market, but Canada first|A bureaucracy to avoid copying
+How would you fix grocery prices?|Rein in big grocers|Back local farms|Send rebates|Cut food-related taxes|End supply management
+A new oil pipeline?|Only with consent and union jobs|No, go clean|Yes, with climate conditions|Yes, fast-track it|Yes, and scrap climate targets
+How would you fix ER waits?|More staff, no private profit|More prevention|More funding, with results|Use more private clinics|Let provinces go private`.split('\n').map(l=>l.split('|'));
+const R=[
+['ndp','NDP','🤝','#d9650f','Workers first, public services strong, and the biggest wallets can pay more.'],
+['green','Green Party','🌳','#2e7d32','The planet is on your ballot, and you brought a reusable bag to carry it.'],
+['liberal','Liberal','🍁','#c8102e','Middle lane with a left signal: invest, compromise, repeat.'],
+['conservative','Conservative','🦫','#1a4782','Lower costs, leaner government, and build the thing already.'],
+['peoples','Populist Right','📣','#4b2e83','Much smaller government, far less immigration, no sacred cows.']];
+const URL0='https://ericvideos91.github.io/canada-quiz/';
+let i,a;const g=document.getElementById('game');
+function btn(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;g.append(b);return b}
+function start(){i=0;a=[];show()}
+function show(){
+ if(i==Q.length){
+  const n=R.map((_,k)=>a.filter(x=>x==k).length),m=a.reduce((s,x)=>s+x,0)/a.length,top=Math.max(...n);
+  const z=[0,1,2,3,4].filter(k=>n[k]==top).sort((x,y)=>Math.abs(x-m)-Math.abs(y-m))[0];
+  history.replaceState(null,'','#'+R[z][0]);return result(z,true);
+ }
+ g.innerHTML='<p>Question '+(i+1)+' of '+Q.length+'</p><h2>'+Q[i][0]+'</h2>';
+ [0,1,2,3,4].sort(()=>Math.random()-.5).forEach(k=>btn(Q[i][k+1],()=>{a.push(k);i++;show()}));
+}
+function card(z){
+ const [,name,icon,col]=R[z],c=document.createElement('canvas');c.width=c.height=1080;
+ const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,1080,1080);
+ x.fillStyle='#fff';x.textAlign='center';
+ x.font='800 60px system-ui,sans-serif';x.fillText('Where do you land?',540,150);
+ x.font='360px serif';x.fillText(icon,540,620);
+ x.font='500 48px system-ui,sans-serif';x.fillText('I landed',540,790);
+ x.font='800 100px system-ui,sans-serif';x.fillText(name,540,920,980);
+ return c.toDataURL('image/png');
+}
+function result(z,mine){
+ const r=R[z];g.innerHTML='';
+ const img=new Image();img.src=card(z);img.alt='Result card: '+r[1];g.append(img);
+ const d=document.createElement('div');
+ d.innerHTML='<h2>'+r[1]+'</h2><p>'+r[4]+'</p><p><small>'+(mine?'Press and hold (or right-click) the picture to save it. ':'This is a shared result. ')+'A party game, not a scientific test or an endorsement.</small></p>';g.append(d);
+ if(mine){const t='I landed '+r[1]+'. Where do you land? '+URL0+'#'+r[0];
+  const b=btn('Share my result (copy caption and link)',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent=t;b.style.userSelect='text'}})}
+ btn(mine?'Play again':'Take the quiz',()=>{history.replaceState(null,'','#start');start()});
+}
+function route(){const z=R.findIndex(r=>'#'+r[0]==location.hash);z<0?start():result(z,false)}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
